@@ -100,3 +100,16 @@ test('a ball in the dog\'s mouth is not separately hittable', () => {
   sim.state.dog.x = 500; sim.ballHolder = 'dog'; sim.ball = { ...sim.ball, x: 500, y: 0 };
   expect(hitTest(sim, scene, 500, 2)).toBe('dog');
 });
+
+test('the dog hit box mirrors when he faces left', () => {
+  const scene = layoutScene({ x: 0, y: 0, width: 3000, height: 1000 }, 1);
+  const sim = createSim(createState(0), scene, 1);
+  sim.state.dog.x = 500;
+  sim.ball = { ...sim.ball, x: 900 };
+  sim.state.dog.facing = 'right';
+  expect(hitTest(sim, scene, 484, 5)).toBe('dog');
+  expect(hitTest(sim, scene, 515, 5)).toBe(null);
+  sim.state.dog.facing = 'left';
+  expect(hitTest(sim, scene, 515, 5)).toBe('dog');
+  expect(hitTest(sim, scene, 484, 5)).toBe(null);
+});

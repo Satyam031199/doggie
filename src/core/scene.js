@@ -56,7 +56,9 @@ const inBox = (box, ax, ay, x, y) => x >= ax + box.x0 && x <= ax + box.x1 && y >
 export function hitTest(sim, scene, x, y) {
   const B = RENDER.hitBoxes;
   if (sim.ballHolder !== 'dog' && inBox(B.ball, sim.ball.x, sim.ball.y, x, y)) return 'ball';
-  if (inBox(B.dog, sim.state.dog.x, 0, x, y)) return 'dog';
+  // Sprites are drawn 32 px wide from x − 16; facing left mirrors them.
+  const dogBox = sim.state.dog.facing === 'left' ? { ...B.dog, x0: -1 - B.dog.x1, x1: -1 - B.dog.x0 } : B.dog;
+  if (inBox(dogBox, sim.state.dog.x, 0, x, y)) return 'dog';
   if (inBox(B.bowl, scene.bowl.x, 0, x, y)) return 'bowl';
   if (inBox(B.bed, scene.bed.x, 0, x, y)) return 'bed';
   return null;

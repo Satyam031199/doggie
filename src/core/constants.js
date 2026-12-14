@@ -131,9 +131,9 @@ export const RENDER = {
   // Hit boxes relative to each sprite's anchor (bottom-centre), native px.
   // {x0, x1} horizontal span around the anchor; {y0, y1} above the floor.
   hitBoxes: {
-    dog: { x0: -15, x1: 15, y0: 0, y1: 26 },
+    dog: { x0: -16, x1: 14, y0: 0, y1: 21 },
     ball: { x0: -4, x1: 4, y0: 0, y1: 7 },
     bowl: { x0: -9, x1: 9, y0: 0, y1: 7 },
-    bed: { x0: -15, x1: 15, y0: 0, y1: 9 },
+    bed: { x0: -16, x1: 15, y0: 0, y1: 9 },
   },
 };
