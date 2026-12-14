@@ -3,9 +3,6 @@
   "version": "1.0.0",
   "description": "A pixel-art golden retriever who lives at the bottom of your Windows desktop",
   "main": "src/main/main.js",
-  "directories": {
-    "doc": "docs"
-  },
   "scripts": {
     "test": "vitest run",
     "start": "electron .",
