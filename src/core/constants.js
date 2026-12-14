@@ -100,7 +100,7 @@ export const BALL = {
   maxSpeed: 2000,
   gravity: 1500,
   restitution: 0.55,
-  rollFriction: 300, // px/s² while rolling on the floor
+  rollFriction: 400, // px/s² while rolling on the floor
   restSpeed: 5,
   maxDt: 1 / 30,
 };
