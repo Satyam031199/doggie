@@ -65,6 +65,9 @@ export const WEIGHTS = {
   sniff: 1.5, scratch: 1, lookAround: 1.5,
   sleepSleepy: 40, sleepTired: 2, tiredEnergy: 40,
   goToBowlHungry: 12, goToBowlSadHungry: 4,
+  eatHungry: 1000, // a full bowl and room for it beats everything
+  sniffFullBowl: 0.5, // a full dog now and then checks the food
+  focus: 1e6,
 };
 
 export const SPEED = {
