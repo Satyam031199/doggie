@@ -1,9 +1,19 @@
 import { MOOD, RATES, THRESHOLDS } from './constants.js';
 import { clamp } from './needs.js';
 
+function piecewise(points, x) {
+  if (x <= points[0][0]) return points[0][1];
+  for (let i = 1; i < points.length; i++) {
+    const [x1, y1] = points[i];
+    const [x0, y0] = points[i - 1];
+    if (x <= x1) return y0 + ((y1 - y0) * (x - x0)) / (x1 - x0);
+  }
+  return points[points.length - 1][1];
+}
+
 export function happinessTarget(needs, recentPlaySec = 0) {
   const play = Math.min(MOOD.playBonusMax, Math.max(0, recentPlaySec) * MOOD.playBonusPerSec);
-  return clamp(MOOD.targetBase + MOOD.targetPerFullness * needs.fullness + play);
+  return clamp(piecewise(MOOD.targetByFullness, needs.fullness) + play);
 }
 
 // Moves happiness toward its target at no more than maxRate per second.

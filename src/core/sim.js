@@ -94,8 +94,14 @@ function act(sim, name, payload) {
 }
 
 function begin(sim, id) {
+  if (id !== 'fetch' && sim.ballHolder === 'dog') dropHeldBall(sim);
   const beh = sim.registry.get(id);
   sim.state.dog = startBehavior(beh, sim.state.dog, context(sim));
+}
+
+function dropHeldBall(sim) {
+  sim.ballHolder = null;
+  sim.ball = clampBall({ x: sim.state.dog.x, y: 0, vx: 0, vy: 0, held: false, atRest: true }, sim.scene.strip);
 }
 
 export const simMood = (sim) => deriveMood(sim.state.needs, sim.state.dog.asleep);
@@ -118,6 +124,7 @@ function stepOnce(sim, dt) {
     sim.events.emit('sigh', { x: state.dog.x });
   }
 
+  if (sim.ballHolder === 'dog' && state.dog.behavior !== 'fetch') dropHeldBall(sim);
   if (sim.ballHolder === 'dog') sim.ball = { ...sim.ball, x: state.dog.x, y: 0, vx: 0, vy: 0 };
   else if (sim.ballHolder === null) sim.ball = stepBall(sim.ball, dt, sim.scene.strip);
 

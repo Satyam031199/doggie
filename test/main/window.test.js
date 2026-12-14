@@ -27,3 +27,11 @@ test('fitToWorkArea moves the window and keeps it on top', () => {
   expect(calls).toContainEqual(['bounds', { x: 5, y: 6, width: 700, height: 500 }]);
   expect(calls.some((c) => c[0] === 'top' && c[1] === true)).toBe(true);
 });
+
+test('releaseMouse makes the whole overlay click-through again', async () => {
+  const { releaseMouse } = await import('../../src/main/window.js');
+  const calls = [];
+  releaseMouse({ isDestroyed: () => false, setIgnoreMouseEvents: (...a) => calls.push(a) });
+  expect(calls).toEqual([[true, { forward: true }]]);
+  expect(() => releaseMouse(null)).not.toThrow();
+});

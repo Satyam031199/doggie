@@ -17,18 +17,23 @@ export function createInput({ hitTest, commands, bridge }) {
   let dragging = false;
   let pressed = null; // 'dog' | 'bowl' | 'bed' while a click is in progress
   let samples = [];
+  let last = null; // last pointer position, for re-checking hover
 
   const setThrough = (v) => {
     if (clickThrough === v) return;
     clickThrough = v;
     bridge.setClickThrough(v);
   };
-  const hover = (e) => setThrough(!dragging && pressed === null && !hitTest(e.x, e.y));
+  const hover = (e) => {
+    last = e;
+    setThrough(!dragging && pressed === null && !hitTest(e.x, e.y));
+  };
 
   return {
     onPointerMove(e) {
       commands.setPointer?.(e.x);
       if (dragging) {
+        last = e;
         samples.push(e);
         if (samples.length > 64) samples = samples.slice(-32);
         commands.moveBall(e.x, e.y);
@@ -63,6 +68,10 @@ export function createInput({ hitTest, commands, bridge }) {
         pressed = null;
       }
       hover(e);
+    },
+    // Things move under a still pointer: call every frame.
+    recheck() {
+      if (last && !dragging && pressed === null) hover(last);
     },
     isDragging: () => dragging,
   };

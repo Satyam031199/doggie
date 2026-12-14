@@ -35,9 +35,10 @@ export const RATES = {
 };
 
 export const MOOD = {
-  // happinessTarget = base + perFullness * fullness + play bonus
-  targetBase: 5,
-  targetPerFullness: 0.75,
+  // happinessTarget = piecewise-linear in fullness + play bonus.
+  // [fullness, target]: hungry (fullness < 40) still reads content-ish (50),
+  // sad sets in near fullness 25, very sad only when nearly empty.
+  targetByFullness: [[0, 5], [15, 25], [40, 50], [100, 80]],
   playBonusMax: 20,
   playBonusPerSec: 0.1, // each second of recent play adds this much (capped)
   // Sad dogs sigh now and then.

@@ -75,6 +75,7 @@ async function boot() {
   window.addEventListener('pointerup', wrap(input.onPointerUp));
   window.addEventListener('pointercancel', wrap(input.onPointerUp));
   document.addEventListener('mouseleave', () => commands.setPointer(sim, null));
+  window.addEventListener('blur', () => bridge.setClickThrough(true));
 
   const relayout = () => {
     scene = currentLayout();
@@ -123,6 +124,7 @@ async function boot() {
       while (acc >= stepMs && n < TIMING.maxStepsPerFrame) { stepSim(sim, stepMs / 1000); acc -= stepMs; n++; }
       if (n === TIMING.maxStepsPerFrame) acc = 0;
     }
+    input.recheck();
     const list = drawList(sim, scene, anims, performance.now());
     const sig = signature(list);
     if (sig !== lastSig) { render(ctx, list, sprite); lastSig = sig; }

@@ -1,7 +1,8 @@
 import { app, BrowserWindow, Menu, Tray, ipcMain, nativeImage, net, powerMonitor, protocol, screen } from 'electron';
 import { dirname, join, normalize, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { overlayWindowOptions, fitToWorkArea } from './window.js';
+import { overlayWindowOptions, fitToWorkArea, releaseMouse } from './window.js';
+import { createFullscreenWatcher, windowsNotificationStateQuery } from './fullscreen.js';
 import { trayMenuTemplate } from './tray.js';
 import { wirePower } from './power.js';
 import { loadState, saveState } from './store.js';
@@ -51,7 +52,17 @@ function createWindow() {
   win.setIgnoreMouseEvents(true, { forward: true });
   win.setAlwaysOnTop(true);
   win.once('ready-to-show', () => win.showInactive());
-  win.webContents.on('render-process-gone', () => setTimeout(() => win && !win.isDestroyed() && win.loadURL(ENTRY), 1000));
+  // A crashed or hung renderer must never leave the desktop unclickable.
+  let reloads = [];
+  win.webContents.on('render-process-gone', () => {
+    releaseMouse(win);
+    const now = Date.now();
+    reloads = reloads.filter((t) => now - t < 60_000);
+    if (reloads.length >= 5) return; // stop retrying a renderer that keeps dying
+    reloads.push(now);
+    setTimeout(() => win && !win.isDestroyed() && win.loadURL(ENTRY), 1000 * reloads.length);
+  });
+  win.on('unresponsive', () => releaseMouse(win));
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (e) => e.preventDefault());
   win.loadURL(ENTRY);
@@ -113,6 +124,19 @@ async function start() {
 
   wirePower(powerMonitor, (kind) => send('pet:away', kind));
   for (const ev of ['display-metrics-changed', 'display-added', 'display-removed']) screen.on(ev, relayout);
+
+  const query = await windowsNotificationStateQuery();
+  if (query) {
+    const watcher = createFullscreenWatcher({
+      query,
+      onChange: (hidden) => {
+        if (!win || win.isDestroyed()) return;
+        if (hidden) win.hide();
+        else win.showInactive();
+      },
+    });
+    setInterval(() => watcher.poll(), 1500);
+  }
 
   app.on('second-instance', () => { if (win && !win.isDestroyed()) win.showInactive(); });
 }

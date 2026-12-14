@@ -41,3 +41,9 @@ export function fitToWorkArea(win, workArea) {
   win.setBounds({ x: workArea.x, y: workArea.y, width: workArea.width, height: workArea.height });
   win.setAlwaysOnTop(true);
 }
+
+// If the renderer dies or hangs, never leave the desktop unclickable.
+export function releaseMouse(win) {
+  if (!win || win.isDestroyed()) return;
+  win.setIgnoreMouseEvents(true, { forward: true });
+}

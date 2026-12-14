@@ -37,3 +37,12 @@ test('saveState creates the folder if needed', async () => {
   await saveState(f, 'x');
   expect(await loadState(f)).toBe('x');
 });
+
+test('overlapping saves never corrupt the file; the last call wins', async () => {
+  const f = join(dir, 'pet-state.json');
+  const texts = Array.from({ length: 60 }, (_, i) => JSON.stringify({ i, pad: 'x'.repeat((i * 37) % 500) }));
+  await Promise.all(texts.map((t) => saveState(f, t)));
+  const got = await loadState(f);
+  expect(() => JSON.parse(got)).not.toThrow();
+  expect(got).toBe(texts.at(-1));
+});

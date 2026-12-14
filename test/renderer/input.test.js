@@ -101,3 +101,31 @@ test('flingVelocity handles one sample and zero time', () => {
   expect(flingVelocity([{ x: 1, y: 1, t: 5 }], 5)).toEqual({ vx: 0, vy: 0 });
   expect(flingVelocity([{ x: 1, y: 1, t: 5 }, { x: 9, y: 1, t: 5 }], 5)).toEqual({ vx: 0, vy: 0 });
 });
+
+test('click-through comes back when the dog walks away from a still pointer', () => {
+  let dogX = 100;
+  const through = [];
+  const input = createInput({
+    hitTest: (x) => (Math.abs(x - dogX) < 10 ? 'dog' : null),
+    commands: { feed() {}, pet() {}, grabBall() {}, moveBall() {}, releaseBall() {}, setPointer() {} },
+    bridge: { setClickThrough: (v) => through.push(v) },
+  });
+  input.onPointerMove({ x: 100, y: 5, t: 0 });
+  expect(through.at(-1)).toBe(false);
+  dogX = 300; // he wanders off; the mouse doesn't move
+  input.recheck();
+  expect(through.at(-1)).toBe(true);
+});
+
+test('recheck leaves a drag alone', () => {
+  const through = [];
+  const input = createInput({
+    hitTest: (x) => (x < 10 ? 'ball' : null),
+    commands: { feed() {}, pet() {}, grabBall() { return true; }, moveBall() {}, releaseBall() {}, setPointer() {} },
+    bridge: { setClickThrough: (v) => through.push(v) },
+  });
+  input.onPointerDown({ x: 5, y: 2, t: 0 });
+  input.onPointerMove({ x: 500, y: 20, t: 10 });
+  input.recheck();
+  expect(through.at(-1)).toBe(false);
+});

@@ -21,7 +21,11 @@ Machine: ______  Windows version: ______  Display scaling: ______  Date: ______
 - [ ] Taskbar moved to the left side: same
 - [ ] 125% scaling: same apparent size, crisp pixels
 - [ ] 150% scaling: same apparent size, crisp pixels
-- [ ] A full-screen video hides him
+- [ ] A full-screen video (browser, F11 or the video's full-screen button) hides him; leaving full screen brings him back
+- [ ] Leave the pointer still over him until he walks away, then click the app below: the click lands
+- [ ] Throw the ball, and while he's carrying it use Tray › Send to bed: the ball is dropped and can be thrown again after Wake up
+- [ ] Let the monitor turn off for 5 min without locking: note whether he's back in bed afterwards
+- [ ] Task Manager: CPU while he's awake and walking is low
 - [ ] Lock for 31 min, then unlock: he's in bed, wakes, a little hungrier
 - [ ] Quit, then restart: same needs as before quitting
 - [ ] Task Manager: CPU near 0% while he sleeps

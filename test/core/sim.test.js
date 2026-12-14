@@ -228,3 +228,36 @@ test('returnFromAway in focus mode keeps him asleep in bed', () => {
   expect(sim.state.dog.asleep).toBe(true);
   expect(sim.state.dog.behavior).toBe('focusSleep');
 });
+
+test('an unfed dog goes hungry first, then sad, then very sad', () => {
+  const st = createState(0);
+  const sim = createSim(st, scene, 11);
+  const firstSeen = {};
+  for (let t = 0; t < 8 * 3600; t += 1) {
+    stepSim(sim, 1);
+    const m = simMood(sim);
+    if (!(m in firstSeen)) firstSeen[m] = t;
+  }
+  expect(firstSeen.hungry).toBeDefined();
+  expect(firstSeen.hungry).toBeLessThan(firstSeen.sad);
+  expect(firstSeen.sad).toBeLessThan(firstSeen.verySad);
+  expect(firstSeen.sad - firstSeen.hungry).toBeGreaterThan(30 * 60);
+});
+
+test('"Send to bed" while carrying the ball drops it where he is', () => {
+  const st = createState(0);
+  st.needs = { fullness: 95, energy: 100, happiness: 90 };
+  const sim = createSim(st, scene, 5);
+  stepSim(sim, 1 / 60);
+  commands.grabBall(sim, sim.ball.x, 5);
+  commands.releaseBall(sim, 600, 100);
+  for (let t = 0; t < 20 && sim.ballHolder !== 'dog'; t += 1 / 60) stepSim(sim, 1 / 60);
+  expect(sim.ballHolder).toBe('dog');
+  commands.setFocus(sim, true);
+  expect(sim.ballHolder).toBe(null);
+  expect(sim.ball.held).toBe(false);
+  run(sim, 120, 1 / 10);
+  commands.setFocus(sim, false);
+  run(sim, 30, 1 / 10);
+  expect(commands.grabBall(sim, sim.ball.x, 2)).toBe(true);
+});
