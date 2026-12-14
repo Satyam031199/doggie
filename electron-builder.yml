@@ -1,0 +1,22 @@
+appId: com.desktopdog.app
+productName: Desktop Dog
+directories:
+  output: dist
+  buildResources: build
+files:
+  - package.json
+  - src/**/*
+asar: true
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: build/icon.png
+nsis:
+  oneClick: true
+  perMachine: false
+  allowElevation: false
+  createDesktopShortcut: false
+  createStartMenuShortcut: true
+  shortcutName: Desktop Dog
+  artifactName: Desktop Dog Setup ${version}.${ext}
