@@ -59,6 +59,14 @@ export const TIMING = {
   sleepFps: 2,
 };
 
+// Behavior pick weights (relative). 0 = never.
+export const WEIGHTS = {
+  wander: 3, wanderVerySad: 1.5, sit: 2, lieDown: 1.5, lieDownVerySad: 6,
+  sniff: 1.5, scratch: 1, lookAround: 1.5,
+  sleepSleepy: 40, sleepTired: 2, tiredEnergy: 40,
+  goToBowlHungry: 12, goToBowlSadHungry: 4,
+};
+
 export const SPEED = {
   walk: { happy: 60, content: 45, hungry: 40, sad: 25, verySad: 18, sleepy: 35 },
   run: 140,
@@ -109,6 +117,8 @@ export const SCENE = {
   stripHeight: 48,
   homeInset: 24, // bed from the left, bowl from the right
   ballRestOffset: 26, // ball rests this far right of the bed
+  dogHalfWidth: 16, // the dog's x is kept this far inside the strip ends
+  bowlStandOff: 14, // he stands this far left of the bowl to eat or stare
 };
 
 export const RENDER = {
