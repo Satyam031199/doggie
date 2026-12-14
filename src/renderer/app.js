@@ -34,7 +34,6 @@ async function boot() {
   const { state, awayMs } = deserialize(await bridge.loadState(), now);
   const sim = createSim(state, scene, now);
   if (awayMs > TIMING.maxNormalGapMs) commands.returnFromAway(sim, awayMs);
-  bridge.setStartWithWindows?.(sim.state.startWithWindows);
 
   const clock = createClock(Date.now());
   let acc = 0;
@@ -89,9 +88,11 @@ async function boot() {
 
   bridge.onCommand((cmd) => {
     if (cmd === 'feed') commands.feed(sim);
-    if (cmd === 'focusOn') commands.setFocus(sim, true);
-    if (cmd === 'focusOff') commands.setFocus(sim, false);
+    if (cmd === 'focusOn') { commands.setFocus(sim, true); save(); }
+    if (cmd === 'focusOff') { commands.setFocus(sim, false); save(); }
     if (cmd === 'save') save();
+    if (cmd === 'startWithWindowsOn') sim.state.startWithWindows = true;
+    if (cmd === 'startWithWindowsOff') sim.state.startWithWindows = false;
     wakeLoop();
   });
 

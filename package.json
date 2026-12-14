@@ -10,7 +10,8 @@
     "test": "vitest run",
     "start": "electron .",
     "dist": "electron-builder --win",
-    "sheet": "node scripts/contact-sheet.js"
+    "sheet": "node scripts/contact-sheet.js",
+    "icons": "node scripts/make-icons.js"
   },
   "author": "",
   "license": "UNLICENSED",
