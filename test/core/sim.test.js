@@ -179,6 +179,7 @@ test('no behavior or state represents sick, gone, or dead', () => {
   expect(ids).toMatchInlineSnapshot(`
     [
       "eat",
+      "fetch",
       "focusSleep",
       "goToBowl",
       "lieDown",

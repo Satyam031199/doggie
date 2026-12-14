@@ -10,6 +10,7 @@ import goToBowl from './goToBowl.js';
 import eat from './eat.js';
 import petReaction from './petReaction.js';
 import focusSleep from './focusSleep.js';
+import fetch from './fetch.js';
 
 // Teaching him a new trick: add a behavior file and one line here.
 export function createDefaultRegistry() {
@@ -25,5 +26,6 @@ export function createDefaultRegistry() {
   r.register(eat);
   r.register(petReaction);
   r.register(focusSleep);
+  r.register(fetch);
   return r;
 }

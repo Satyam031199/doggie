@@ -66,8 +66,23 @@ function context(sim) {
 }
 
 // Side effects behaviors ask for (they only return the dog themselves).
-function act(sim, name) {
+function act(sim, name, payload) {
   const { state } = sim;
+  if (name === 'pickUpBall') {
+    sim.ballHolder = 'dog';
+    sim.ball = { ...sim.ball, x: state.dog.x, y: 0, vx: 0, vy: 0, held: true, atRest: false };
+  }
+  if (name === 'dropBall') {
+    sim.ballHolder = null;
+    sim.ball = clampBall({ x: payload?.x ?? state.dog.x, y: 0, vx: 0, vy: 0, held: false, atRest: true }, sim.scene.strip);
+    state.needs = {
+      ...state.needs,
+      happiness: clamp(state.needs.happiness + CARE.fetchHappiness),
+      energy: clamp(state.needs.energy - CARE.fetchEnergy),
+    };
+    sim.recentPlaySec += CARE.fetchPlaySec;
+    sim.events.emit('fetched', { x: state.dog.x });
+  }
   if (name === 'startEating') addEffect(sim, 'crumbs');
   if (name === 'finishMeal') {
     state.needs = { ...state.needs, fullness: 100 };
@@ -122,6 +137,20 @@ export function stepSim(sim, dtSec) {
 
 const busyEating = (dog) => dog.behavior === 'eat' && dog.b?.phase === 'eat';
 
+// A thrown ball: a willing dog fetches; a very sad one only looks at it.
+function reactToThrow(sim) {
+  const { state } = sim;
+  const d = state.dog;
+  if (d.asleep || state.focusMode || busyEating(d) || d.behavior === 'focusSleep') return;
+  const mood = simMood(sim);
+  if (mood === 'verySad') {
+    state.dog = { ...d, facing: sim.ball.x < d.x ? 'left' : 'right' };
+    return;
+  }
+  if (d.behavior === 'fetch' && d.b?.phase === 'chase') return;
+  begin(sim, 'fetch');
+}
+
 export const commands = {
   feed(sim) {
     const { state } = sim;
@@ -171,6 +200,7 @@ export const commands = {
     if (sim.ballHolder !== 'pointer') return false;
     sim.ballHolder = null;
     sim.ball = throwBall({ ...sim.ball, held: false }, vx, vy);
+    reactToThrow(sim);
     return true;
   },
 
