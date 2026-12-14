@@ -1,0 +1,25 @@
+{
+  "name": "desktop-dog",
+  "version": "1.0.0",
+  "description": "A pixel-art golden retriever who lives at the bottom of your Windows desktop",
+  "main": "src/main/main.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "start": "electron .",
+    "dist": "electron-builder --win",
+    "sheet": "node scripts/contact-sheet.js"
+  },
+  "author": "",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "pngjs": "^7.0.0",
+    "vitest": "^5.1.2"
+  },
+  "type": "module",
+  "private": true
+}
