@@ -204,3 +204,27 @@ test('a starving dog left alone for a day stays put and only gets sad', () => {
   expect(sim.state.dog.x).toBeGreaterThanOrEqual(16);
   expect(sim.state.dog.x).toBeLessThanOrEqual(984);
 });
+
+test('returnFromAway: hungrier, rested, asleep in bed, wakes in a few seconds', () => {
+  const { sim, events } = mk({ fullness: 80, energy: 30, happiness: 60 });
+  sim.state.dog.x = 600;
+  commands.grabBall(sim, 300, 20);
+  commands.returnFromAway(sim, 60 * 3600 * 1000);
+  expect(sim.state.needs.fullness).toBe(10);
+  expect(sim.state.needs.energy).toBe(100);
+  expect(sim.state.dog.asleep).toBe(true);
+  expect(sim.state.dog.x).toBe(24);
+  expect(sim.ballHolder).toBe(null);
+  run(sim, 5, 1 / 30);
+  expect(sim.state.dog.asleep).toBe(false);
+  expect(events).toContain('woke');
+});
+
+test('returnFromAway in focus mode keeps him asleep in bed', () => {
+  const { sim } = mk({});
+  commands.setFocus(sim, true);
+  commands.returnFromAway(sim, 3600 * 1000);
+  run(sim, 30, 1 / 10);
+  expect(sim.state.dog.asleep).toBe(true);
+  expect(sim.state.dog.behavior).toBe('focusSleep');
+});

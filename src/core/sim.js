@@ -7,6 +7,7 @@ import { createBall, clampBall, stepBall, throwBall } from './ball.js';
 import { createDefaultRegistry } from './behaviors/index.js';
 import { currentActivity, currentAnim, requestWake, startBehavior, stepDog } from './behaviors/engine.js';
 import { bedX, clampX } from './behaviors/helpers.js';
+import { applyAway } from './away.js';
 
 const EFFECT_TTL = { heart: 1.2, sigh: 1.5, crumbs: 3 };
 const MAX_STEP = 1; // seconds; longer dt is split
@@ -202,6 +203,20 @@ export const commands = {
     sim.ball = throwBall({ ...sim.ball, held: false }, vx, vy);
     reactToThrow(sim);
     return true;
+  },
+
+  // Time away (PC asleep, locked > 30 min, app closed): applied gently.
+  returnFromAway(sim, awayMs) {
+    if (!(awayMs > 0)) return;
+    sim.state = applyAway(sim.state, awayMs);
+    sim.state.dog.x = bedX(sim.scene);
+    if (sim.ballHolder !== null) {
+      sim.ballHolder = null;
+      sim.ball = createBall(sim.scene.bed.x + SCENE.ballRestOffset);
+      sim.ball = clampBall(sim.ball, sim.scene.strip);
+    }
+    sim.effects = [];
+    begin(sim, sim.state.focusMode ? 'focusSleep' : 'sleep');
   },
 
   setPointer(sim, x) {
